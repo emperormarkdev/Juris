@@ -10,14 +10,9 @@ export const metadata: Metadata = {
 export default function SettingsLayout({ children }: { children: ReactNode }) {
   return (
     <div className="space-y-6">
-      <div>
-        <p className="text-accent mb-2 text-[0.6875rem] font-medium tracking-[0.16em] uppercase">
-          Workspace
-        </p>
-        <h1 className="font-serif text-[2rem] leading-tight font-medium tracking-[-0.025em]">
-          Settings
-        </h1>
-      </div>
+      <h1 className="text-2xl leading-tight font-semibold tracking-[-0.025em] sm:text-[1.625rem]">
+        Settings
+      </h1>
       <SettingsNav />
       {children}
     </div>

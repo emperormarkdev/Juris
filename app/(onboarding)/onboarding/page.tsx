@@ -15,27 +15,23 @@ export default async function OnboardingPage() {
 
   return (
     <div>
-      <div className="mb-8">
-        <p className="text-accent mb-2 text-[0.6875rem] font-medium tracking-[0.16em] uppercase">
-          One last step
-        </p>
-        <h1 className="font-serif text-[2.1rem] leading-[1.15] font-medium tracking-[-0.03em]">
-          Welcome, {firstName}.
+      <div className="mb-6">
+        <h1 className="text-2xl leading-tight font-semibold tracking-[-0.025em]">
+          Welcome, {firstName}
         </h1>
-        <p className="text-muted-foreground mt-3 text-sm leading-relaxed text-pretty">
-          Create the private workspace for your firm. The first matter intake flow arrives in
-          the next phase; for now, this sets up your firm, owner role and jurisdiction.
+        <p className="text-muted-foreground mt-1.5 text-sm">
+          Name your firm to finish setting up your workspace.
         </p>
       </div>
 
-      <div className="border-border bg-card rounded-lg border p-5 shadow-[0_1px_2px_rgba(23,35,58,0.04)] sm:p-6">
+      <div className="border-border bg-card rounded-md border p-5 sm:p-6">
         <CreateFirmForm />
       </div>
 
-      <div className="text-muted-foreground mt-6 flex items-center justify-between gap-4 text-xs">
-        <p>Signed in as {context.profile?.email ?? context.user.email}</p>
+      <div className="text-muted-foreground mt-5 flex items-center justify-between gap-4 text-xs">
+        <p className="truncate">{context.profile?.email ?? context.user.email}</p>
         <form action={signOutAction}>
-          <Button type="submit" variant="link" size="sm" className="text-xs">
+          <Button type="submit" variant="link" size="sm" className="h-auto p-0 text-xs">
             Sign out
           </Button>
         </form>

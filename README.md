@@ -1,7 +1,9 @@
 # Juris
 
-A private research and drafting workspace for legal teams. Phase 1 is the foundation: authentication,
-firm tenancy, Row Level Security, a jurisdiction-pack architecture and the legal-data contract.
+A private research and drafting workspace for legal teams. The vertical slice through all seven phases is
+implemented: authentication and firm tenancy, matter intake, document extraction, evidence-grounded
+analysis, research and citation checks, versioned drafting and export, deadlines, opposing-counsel
+simulation and usage controls.
 
 Launch jurisdiction: **Nigeria**. The brand and architecture are jurisdiction-neutral; Nigeria exists only
 as a pack (`/packs/ng`) and reference seed data.
@@ -10,50 +12,47 @@ as a pack (`/packs/ng`) and reference seed data.
 
 ---
 
-## Phase 1 status
+## Status
 
 ### Built
 
 - Next.js 16 App Router, strict TypeScript, Tailwind CSS v4 and a customised shadcn/ui base.
-- Editorial design system: warm paper, ink, muted brass accent, full dark mode, Source Serif 4 + Inter,
-  accessible focus states, reduced-motion support.
 - Supabase email/password authentication, email confirmation callback, password reset, sign-out.
-- Firm onboarding: first user creates a firm and becomes Owner.
-- Firm roles: Owner, Lawyer, Pupil / Assistant. Owner-only role management.
-- Complete Phase 1 database schema and RLS policies for all core entities, including storage policies.
-- App shell with Dashboard, Matters, Research, Drafts and Settings.
-- Nigeria jurisdiction pack: court hierarchy, core legislation _titles_, citation-format configuration
-  without patterns, jurisdiction-specific prompt rules.
-- `LegalDataProvider` contract, jurisdiction enforcement guard and `SampleProvider` with no legal records.
-- Settings: profile, firm and member roles.
-- Unit tests for packs, jurisdiction isolation, verification logic and redirect safety.
-- Integration test proving one firm cannot read another firm's rows or storage objects.
-- Honest empty and phase-gated states everywhere.
+- Firm onboarding and Owner / Lawyer / Pupil roles.
+- Complete database schema, RLS and private storage policies. Migration `0010` adds AI quota and
+  document-chunk RPCs.
+- Matter intake with jurisdiction, court, side and criminal-law-regime separation.
+- Private document upload (PDF, DOCX, TXT, Markdown) with text extraction and chunking.
+- Case snapshot, litigation strategy and opposing-counsel analysis, generated from matter documents by
+  Claude and stored as versioned records.
+- Authority search, reading list and server-side citation verification against the active pack.
+- Versioned drafts, DOCX export and a print-to-PDF view.
+- Deadline diary with manual dates and explicit-date extraction. Juris never calculates a limitation
+  period from memory.
+- AI usage counters, role-gated generation and metadata-only audit history.
+- Unit tests, a live cross-firm RLS/storage test, lint, typecheck and production build.
 
-### Not built in Phase 1
+### Deliberately not built
 
-- Matter creation and document upload/extraction (Phase 2).
-- Case snapshot, strategy engine, authority panel, reading list, citation checker (Phases 3–5).
-- Drafting and export (Phase 6).
-- Deadline extraction, opposing-counsel simulation, usage limits UI (Phase 7).
-- Emailed invitations. The schema exists; the UI and email delivery do not.
-- Google sign-in. Auth is structured so the provider can be added without refactoring.
 - Real legal data. There is **no case law, statutory section text, limitation period or reading-list
-  entry** in this build.
+  entry** in this build. Authority search stays empty until a licensed or verified source is connected.
+- Emailed invitations. The schema exists; no SMTP or invitation flow is wired.
+- Google sign-in. Auth is structured so the provider can be added without refactoring.
+- Billing. The plan is a placeholder and usage limits come from the firm record.
 
 ---
 
 ## Stack
 
-| Layer         | Choice                                                       |
-| ------------- | ------------------------------------------------------------ |
-| App           | Next.js 16.4 (App Router), React 19, strict TypeScript       |
-| Styling       | Tailwind CSS v4, custom shadcn/ui primitives, Lucide icons   |
-| Data/auth     | Supabase Postgres, Auth, Storage, RLS                        |
-| Vector search | pgvector, prepared in schema (`vector(1536)`)                |
-| Validation    | Zod 4                                                        |
-| AI            | Provider-agnostic contract in `/lib/ai`; no calls in Phase 1 |
-| Tests         | Vitest + Supabase integration harness                        |
+| Layer         | Choice                                                                      |
+| ------------- | --------------------------------------------------------------------------- |
+| App           | Next.js 16.4 (App Router), React 19, strict TypeScript                      |
+| Styling       | Tailwind CSS v4, custom shadcn/ui primitives, Lucide icons                  |
+| Data/auth     | Supabase Postgres, Auth, Storage, RLS                                       |
+| Vector search | pgvector, prepared in schema (`vector(1536)`)                               |
+| Validation    | Zod 4                                                                       |
+| AI            | Anthropic adapter, Zod-validated structured output, no direct browser calls |
+| Tests         | Vitest + Supabase integration harness                                       |
 
 ---
 
@@ -67,11 +66,15 @@ npm install
 
 ### 2. Create the Supabase project
 
-Create a hosted Supabase project. From **Project Settings → API**, copy:
+Create a hosted Supabase project. From **Project Settings → API Keys**, copy:
 
 - Project URL
-- `anon` public key
-- `service_role` key
+- publishable key (`sb_publishable_...`)
+- secret key (`sb_secret_...`)
+
+The publishable/secret pair is the current Supabase key model. The legacy `anon` and `service_role`
+names are still accepted as a fallback while existing projects migrate, but new projects should use the
+new keys.
 
 Create `.env.local` from `.env.example` and fill it in:
 
@@ -81,15 +84,20 @@ Copy-Item .env.example .env.local
 
 ```dotenv
 NEXT_PUBLIC_SUPABASE_URL=https://your-project-ref.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=...
-SUPABASE_SERVICE_ROLE_KEY=...
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+SUPABASE_SECRET_KEY=sb_secret_...
 NEXT_PUBLIC_SITE_URL=http://localhost:3000
 AI_PROVIDER=anthropic
+AI_MODEL=claude-sonnet-5-5
 ANTHROPIC_API_KEY=
 ```
 
-`SUPABASE_SERVICE_ROLE_KEY` is server-only. It is used for seeding and the RLS test harness. Never prefix
-it with `NEXT_PUBLIC_` and never commit `.env.local`.
+`SUPABASE_SECRET_KEY` is server-only. It is used by the RLS test harness and trusted server tooling.
+Never prefix it with `NEXT_PUBLIC_`, use it in a browser, or commit `.env.local`. Secret keys return 401
+when used from a browser.
+
+`ANTHROPIC_API_KEY` is optional. Without it, matters, uploads, research and manual drafting still work;
+AI actions stay disabled and explain what to configure.
 
 ### 3. Apply the database migrations
 
@@ -98,7 +106,7 @@ apply to a fresh project.
 
 1. Open **SQL Editor → New query**.
 2. Paste and run `db/migrations/0001_extensions_and_enums.sql`.
-3. Repeat in order through `0009_seed_reference.sql`.
+3. Repeat in order through `0010_ai_usage.sql`.
 
 | File                            | Purpose                                                       |
 | ------------------------------- | ------------------------------------------------------------- |
@@ -111,6 +119,7 @@ apply to a fresh project.
 | `0007_rls_policies.sql`         | RLS enablement, policies and grants                           |
 | `0008_storage.sql`              | private `matter-documents` bucket and storage policies        |
 | `0009_seed_reference.sql`       | Nigeria jurisdiction, active pack row, matter jurisdiction FK |
+| `0010_ai_usage.sql`             | AI quota/audit RPCs, document-chunk writes, strategy kind     |
 
 Do not run `0009` before `0004`; the seed needs the jurisdiction tables. Do not skip `0009`; the matter
 jurisdiction foreign key is added there.
@@ -150,13 +159,13 @@ Work through this once, in a development project.
 
 ### Database and auth
 
-- [ ] All nine migrations ran without errors.
+- [ ] All ten migrations ran without errors.
 - [ ] `select count(*) from public.jurisdictions where code = 'ng';` returns `1`.
 - [ ] `select count(*) from public.jurisdiction_packs where status = 'active';` returns `1`.
 - [ ] `select count(*) from public.authorities;` returns `0` (no fake law).
 - [ ] `select count(*) from public.readings;` returns `0`.
-- [ ] `select count(*) from public.limitation_periods;` is not applicable in Phase 1; the table lives in the
-      pack config, not the database. Verify `/packs/ng/limitation-periods.ts` is empty.
+- [ ] `/packs/ng/limitation-periods.ts` is empty. Limitation periods are pack configuration,
+      not a database table.
 - [ ] RLS is enabled. Run:
 
 ```sql
@@ -205,10 +214,10 @@ matters and storage objects. If an email rate limit interrupts setup, wait a few
 - [ ] Owner sees member role controls in **Settings → Members**.
 - [ ] Owner cannot change their own role.
 - [ ] A Lawyer or Pupil sees no role controls.
-- [ ] A Pupil cannot create a matter or delete a document even by calling the API directly (RLS enforces
-      this; the Phase 1 UI has no matter creation yet).
+- [ ] A Pupil sees no matter-create or document-upload controls, and RLS rejects those writes if the API
+      is called directly.
 
-### Manual second member (for Phase 1 testing)
+### Manual second member (until invitations ship)
 
 1. In **Authentication → Users**, add a user with auto-confirm, or sign up normally in a private window.
 2. Attach the profile to the firm:
@@ -244,8 +253,10 @@ lib/auth/               session context, guards, redirect safety
 lib/db/                 Supabase clients, typed query modules
 lib/legal-data/         LegalDataProvider, jurisdiction guard, SampleProvider
 lib/packs/              pack schema, validation, registry
-db/migrations/          schema, functions, RLS, storage, seed
-db/tests/               reserved for SQL-level tests
+db/migrations/          schema, functions, RLS, storage, seed, AI quota RPCs
+db/tests/               notes on the database-level test strategy
+lib/documents/          PDF/DOCX extraction and chunking
+lib/matters/            matter context assembly for analysis
 packs/ng/               Nigeria courts, legislation titles, citation config, prompts
 tests/unit/             fast, deterministic tests
 tests/integration/      live Supabase RLS and storage proof
@@ -312,7 +323,7 @@ the single component used everywhere.
 
 ### Firm-wide access and the planned per-matter ACL
 
-Phase 1 uses **firm-wide matter access**. This is intentional for the MVP and does not yet protect against
+The MVP uses **firm-wide matter access**. This is intentional and does not yet protect against
 internal confidentiality walls or conflicts of interest inside a large firm.
 
 Per-matter access control is planned for a later phase. The schema is compatible with adding it without
@@ -376,9 +387,14 @@ No Google button is rendered and no provider is configured. To add it:
 
 ### AI provider
 
-No AI call is made in Phase 1. `/lib/ai/provider.ts` is the only resolution point. When Phase 3 starts,
-implement an adapter and keep structured outputs validated with Zod. Never send more of the matter than a
-feature needs.
+`/lib/ai/provider.ts` is the only resolution point. The Anthropic adapter requests a single structured
+tool result and validates it with Zod before storage. Model calls never happen in the browser, and the
+audit table stores metadata only — never prompts, excerpts or output. Quotas are reserved by the
+`reserve_ai_generation` RPC in migration `0010`; failures are recorded with the `failed` status.
+
+The prompts instruct the model to work only from uploaded matter materials, never to assert law from
+memory, and to use `[AUTHORITY REQUIRED — VERIFY]` placeholders in drafts. Those are guardrails, not a
+substitute for counsel review.
 
 ### Supabase vs equivalent
 

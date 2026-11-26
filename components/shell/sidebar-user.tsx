@@ -23,7 +23,7 @@ export function SidebarUser({ name, email, role }: SidebarUserProps) {
   return (
     <div className="border-sidebar-border border-t px-3 py-3">
       <div className="flex items-center gap-2.5 rounded-md px-2 py-1.5">
-        <span className="border-sidebar-border bg-sidebar-active text-sidebar-foreground flex size-8 shrink-0 items-center justify-center rounded-full border font-serif text-xs font-medium">
+        <span className="border-sidebar-border bg-sidebar-active text-sidebar-foreground flex size-8 shrink-0 items-center justify-center rounded-full border text-xs font-medium">
           {initials(name || email)}
         </span>
         <div className="min-w-0 flex-1">

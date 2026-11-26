@@ -21,7 +21,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   };
 
   return (
-    <div className="bg-background min-h-svh lg:grid lg:grid-cols-[17rem_minmax(0,1fr)]">
+    <div className="bg-background min-h-svh lg:grid lg:grid-cols-[15.5rem_minmax(0,1fr)]">
       <a href="#main-content" className="skip-link">
         Skip to content
       </a>
@@ -29,8 +29,8 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
 
       <div className="flex min-h-svh flex-col">
         <MobileHeader {...shellProps} />
-        <main id="main-content" className="flex-1 px-4 py-6 sm:px-8 sm:py-8 lg:px-10 xl:px-14">
-          <div className="animate-rise mx-auto w-full max-w-[82rem]">{children}</div>
+        <main id="main-content" className="flex-1 px-4 py-6 sm:px-8 sm:py-8 lg:px-10 xl:px-12">
+          <div className="mx-auto w-full max-w-[74rem]">{children}</div>
         </main>
       </div>
     </div>

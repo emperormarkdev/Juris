@@ -2,6 +2,7 @@
 
 import {
   BriefcaseBusiness,
+  CalendarDays,
   FileText,
   LayoutDashboard,
   LibraryBig,
@@ -17,6 +18,7 @@ const NAV_ITEMS = [
   { href: "/matters", label: "Matters", icon: BriefcaseBusiness },
   { href: "/research", label: "Research", icon: LibraryBig },
   { href: "/drafts", label: "Drafts", icon: FileText },
+  { href: "/deadlines", label: "Deadlines", icon: CalendarDays },
   { href: "/settings", label: "Settings", icon: Settings },
 ] as const;
 
@@ -28,7 +30,7 @@ export function SidebarNav({ onNavigate }: SidebarNavProps) {
   const pathname = usePathname();
 
   return (
-    <nav aria-label="Primary" className="space-y-1 px-3">
+    <nav aria-label="Primary" className="space-y-0.5 px-2.5">
       {NAV_ITEMS.map((item) => {
         const active =
           pathname === item.href ||
@@ -42,25 +44,19 @@ export function SidebarNav({ onNavigate }: SidebarNavProps) {
             onClick={onNavigate}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "group relative flex items-center gap-3 rounded-md px-3 py-2.5",
-              "text-[0.875rem] font-medium tracking-[-0.005em] transition-colors duration-150",
+              "group flex items-center gap-2.5 rounded-md px-2.5 py-2",
+              "text-sm transition-colors duration-150",
               active
-                ? "bg-sidebar-active text-sidebar-foreground"
-                : "text-sidebar-muted hover:bg-sidebar-active/60 hover:text-sidebar-foreground",
+                ? "bg-sidebar-active text-sidebar-foreground font-medium"
+                : "text-sidebar-muted hover:bg-sidebar-active/60 hover:text-sidebar-foreground font-normal",
             )}
           >
-            {active ? (
-              <span
-                aria-hidden="true"
-                className="bg-accent absolute inset-y-2 left-0 w-px rounded-full"
-              />
-            ) : null}
             <Icon
               aria-hidden="true"
               className={cn(
-                "size-[1.05rem] shrink-0 transition-colors",
+                "size-4 shrink-0 transition-colors",
                 active
-                  ? "text-accent"
+                  ? "text-sidebar-foreground"
                   : "text-sidebar-muted group-hover:text-sidebar-foreground",
               )}
               strokeWidth={1.7}

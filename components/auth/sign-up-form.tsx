@@ -22,9 +22,7 @@ export function SignUpForm() {
           <Mail aria-hidden="true" className="size-5" strokeWidth={1.6} />
         </div>
         <div>
-          <h2 className="font-serif text-2xl font-medium tracking-[-0.02em]">
-            Check your inbox
-          </h2>
+          <h2 className="text-xl font-semibold tracking-[-0.02em]">Check your inbox</h2>
           <p className="text-muted-foreground mt-2 text-sm leading-relaxed">{state.message}</p>
         </div>
         <Link

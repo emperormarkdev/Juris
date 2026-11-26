@@ -144,7 +144,7 @@ export class SampleProvider implements LegalDataProvider {
         matchedSectionId: null,
         matchConfidence: 0,
         reason:
-          "No matching record in this jurisdiction pack. Citation parsing is not enabled in Phase 1.",
+          "No matching record in this jurisdiction pack. A model-generated citation is not authority.",
         candidates: [],
       };
     }

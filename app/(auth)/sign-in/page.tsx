@@ -20,31 +20,28 @@ export default async function SignInPage({ searchParams }: SignInPageProps) {
 
   return (
     <div>
-      <header className="mb-8">
-        <p className="text-accent mb-2 text-[0.6875rem] font-medium tracking-[0.16em] uppercase">
-          Welcome back
-        </p>
-        <h1 className="font-serif text-[2.15rem] leading-tight font-medium tracking-[-0.03em]">
+      <header className="mb-6">
+        <h1 className="text-2xl leading-tight font-semibold tracking-[-0.025em]">
           Sign in to Juris
         </h1>
-        <p className="text-muted-foreground mt-3 text-sm leading-relaxed">
-          Continue to your firm&apos;s private workspace.
+        <p className="text-muted-foreground mt-1.5 text-sm">
+          Enter your credentials to access your workspace.
         </p>
       </header>
 
       {!configured ? (
-        <div className="border-unverified-border bg-unverified-soft text-unverified mb-6 flex items-start gap-2.5 rounded-md border px-3.5 py-3 text-sm leading-relaxed">
+        <div className="border-unverified-border bg-unverified-soft text-unverified mb-5 flex items-start gap-2.5 rounded-md border px-3.5 py-3 text-sm leading-relaxed">
           <AlertTriangle aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
           <p>
             Supabase is not configured. Add your project URL and anon key to{" "}
-            <code className="font-mono text-[0.8125rem]">.env.local</code> to enable sign-in.
+            <code className="font-mono text-[0.8125rem]">.env.local</code>.
           </p>
         </div>
       ) : null}
 
       {callbackFailed ? (
-        <div className="border-notfound-border bg-notfound-soft text-notfound mb-6 rounded-md border px-3.5 py-3 text-sm leading-relaxed">
-          That sign-in link is invalid or has expired. Request a new link and try again.
+        <div className="border-notfound-border bg-notfound-soft text-notfound mb-5 rounded-md border px-3.5 py-3 text-sm leading-relaxed">
+          Sign-in link is invalid or expired. Request a new link.
         </div>
       ) : null}
 

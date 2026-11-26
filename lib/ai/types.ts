@@ -34,6 +34,7 @@ export interface AiStructuredResult<T> {
 
 export interface AiProvider {
   readonly id: string;
+  readonly model: string;
   generateStructured<TSchema extends z.ZodType>(
     request: AiStructuredRequest<TSchema>,
   ): Promise<AiStructuredResult<z.infer<TSchema>>>;

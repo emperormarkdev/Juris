@@ -1,186 +1,262 @@
 import type { Metadata } from "next";
-import { BookOpen, FileSearch, ScanText, ShieldCheck } from "lucide-react";
+import { Search } from "lucide-react";
+import Link from "next/link";
 
-import {
-  VerificationBadge,
-  verificationDescription,
-} from "@/components/authorities/verification-badge";
+import { attachAuthorityAction } from "@/app/(app)/research/actions";
+import { VerificationBadge } from "@/components/authorities/verification-badge";
+import { FlashMessage } from "@/components/common/flash-message";
 import { PageHeader } from "@/components/common/page-header";
 import { SampleDataBadge } from "@/components/common/sample-data-badge";
+import { SubmitButton } from "@/components/common/submit-button";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
 import { requireSessionContext } from "@/lib/auth/guards";
+import { getMatterById } from "@/lib/db/queries/matters";
+import { createSupabaseServerClient } from "@/lib/db/server";
+import { createDatabaseLegalDataProvider } from "@/lib/legal-data/database-provider";
+import type { AuthorityHit, CitationVerification } from "@/lib/legal-data/types";
 import { getDefaultPack } from "@/lib/packs/registry";
 
 export const metadata: Metadata = {
   title: "Research",
 };
 
-const STATUSES = ["verified", "unverified", "not_found"] as const;
+function value(input: string | string[] | undefined): string {
+  if (Array.isArray(input)) return input[0] ?? "";
+  return input ?? "";
+}
 
-const TOOLS = [
-  {
-    icon: FileSearch,
-    title: "Authority search",
-    description:
-      "Semantic and keyword retrieval across statutes, sections and case law, scoped to the matter's jurisdiction.",
-    phase: "Phase 5",
-  },
-  {
-    icon: BookOpen,
-    title: "Reading list",
-    description:
-      "Nigerian textbooks, journals and commentary, each with a note on why it is relevant to this matter.",
-    phase: "Phase 5",
-  },
-  {
-    icon: ScanText,
-    title: "Citation checker",
-    description:
-      "Paste any passage. Each citation is parsed, checked against the pack and marked verified, unverified or not found.",
-    phase: "Phase 5",
-  },
-];
-
-export default async function ResearchPage() {
-  await requireSessionContext();
+export default async function ResearchPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const context = await requireSessionContext();
+  const query = await searchParams;
+  const q = value(query.q).trim();
+  const citation = value(query.citation).trim();
+  const kind = value(query.kind);
+  const matterId = value(query.matter);
   const pack = getDefaultPack();
+  const supabase = await createSupabaseServerClient();
+  const provider = createDatabaseLegalDataProvider(supabase, pack.manifest.code);
+
+  const matter = matterId ? await getMatterById(supabase, context.firm.id, matterId) : null;
+
+  let hits: AuthorityHit[] = [];
+  let readings: Awaited<ReturnType<typeof provider.listReadings>> = [];
+  let verification: CitationVerification | null = null;
+
+  try {
+    [hits, readings, verification] = await Promise.all([
+      q
+        ? provider.searchAuthorities({
+            text: q,
+            kinds: kind ? [kind as "statute" | "case" | "rule" | "regulation"] : undefined,
+            limit: 20,
+          })
+        : Promise.resolve([]),
+      provider.listReadings(),
+      citation ? provider.verifyCitation(citation) : Promise.resolve(null),
+    ]);
+  } catch {
+    hits = [];
+    readings = [];
+    verification = null;
+  }
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <PageHeader
-        eyebrow="Research"
-        title="Authorities, held to the record."
-        description="Search, reading lists and citation checking arrive in Phase 5. The retrieval contract and jurisdiction guard are already in place."
+        title="Research"
+        description={`Authority search and citation checks · ${pack.manifest.name}`}
       />
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(20rem,0.8fr)]">
-        <section
-          aria-labelledby="verification-heading"
-          className="border-border bg-card rounded-lg border"
-        >
-          <div className="border-border/80 flex items-start justify-between gap-4 border-b px-5 py-4">
+      <FlashMessage error={value(query.error)} notice={value(query.notice)} />
+
+      {matter ? (
+        <div className="border-border bg-secondary/40 flex flex-wrap items-center justify-between gap-3 rounded-md border px-4 py-2.5">
+          <p className="text-xs">
+            Attaching to <span className="font-medium">{matter.title}</span>
+          </p>
+          <Link
+            href={`/matters/${matter.id}`}
+            className="text-foreground text-xs font-medium underline-offset-4 hover:underline"
+          >
+            Back to matter
+          </Link>
+        </div>
+      ) : null}
+
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1.35fr)_minmax(19rem,0.65fr)]">
+        <div className="space-y-6">
+          <section className="border-border bg-card overflow-hidden rounded-md border">
+            <div className="border-border border-b px-5 py-3.5">
+              <h2 className="text-sm font-semibold tracking-[-0.01em]">Authority search</h2>
+            </div>
+
+            <form
+              method="get"
+              className="border-border grid gap-3 border-b px-5 py-4 sm:grid-cols-[minmax(0,1fr)_9rem_auto]"
+            >
+              {matterId ? <input type="hidden" name="matter" value={matterId} /> : null}
+              <Input
+                name="q"
+                defaultValue={q}
+                placeholder="Search title, citation, or topic"
+                aria-label="Authority search"
+              />
+              <Select name="kind" defaultValue={kind} aria-label="Authority kind">
+                <option value="">All kinds</option>
+                <option value="statute">Statute</option>
+                <option value="case">Case</option>
+                <option value="rule">Rule</option>
+                <option value="regulation">Regulation</option>
+              </Select>
+              <Button type="submit" size="sm">
+                <Search aria-hidden="true" className="size-3.5" />
+                Search
+              </Button>
+            </form>
+
             <div>
-              <h2
-                id="verification-heading"
-                className="font-serif text-lg font-medium tracking-[-0.01em]"
-              >
-                Verification, at a glance
-              </h2>
-              <p className="text-muted-foreground mt-1 text-xs leading-relaxed">
-                The same mark is used everywhere an authority appears.
-              </p>
-            </div>
-            <ShieldCheck aria-hidden="true" className="text-accent size-5" strokeWidth={1.5} />
-          </div>
-
-          <ul className="divide-border/70 divide-y">
-            {STATUSES.map((status) => (
-              <li
-                key={status}
-                className="flex flex-col gap-3 px-5 py-5 sm:flex-row sm:items-start"
-              >
-                <div className="w-[6.75rem] shrink-0">
-                  <VerificationBadge status={status} />
+              {q ? (
+                hits.length > 0 ? (
+                  <ul className="divide-border divide-y">
+                    {hits.map((hit) => (
+                      <li key={`${hit.authority.id}-${hit.matchedVia}`} className="px-5 py-4">
+                        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                          <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <p className="text-sm font-medium">{hit.authority.title}</p>
+                              <Badge variant="outline">{hit.authority.kind}</Badge>
+                              {hit.authority.isSample ? <SampleDataBadge /> : null}
+                            </div>
+                            <p className="text-muted-foreground mt-1 text-xs">
+                              {hit.authority.citation}
+                              {hit.authority.courtName ? ` · ${hit.authority.courtName}` : ""}
+                              {hit.authority.year ? ` · ${hit.authority.year}` : ""}
+                            </p>
+                            <p className="text-muted-foreground mt-1 text-xs">
+                              {hit.whyRelevant}
+                            </p>
+                          </div>
+                          {matter ? (
+                            <form
+                              action={attachAuthorityAction.bind(
+                                null,
+                                matter.id,
+                                hit.authority.id,
+                              )}
+                            >
+                              <SubmitButton
+                                variant="outline"
+                                size="sm"
+                                pendingLabel="Attaching…"
+                              >
+                                Attach
+                              </SubmitButton>
+                            </form>
+                          ) : null}
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <div className="px-5 py-6">
+                    <p className="text-muted-foreground text-sm">
+                      No matching records in the active jurisdiction pack.
+                    </p>
+                  </div>
+                )
+              ) : (
+                <div className="px-5 py-6">
+                  <p className="text-muted-foreground text-sm">
+                    Enter a query to search statutes, cases, and rules.
+                  </p>
                 </div>
-                <p className="text-muted-foreground text-sm leading-relaxed">
-                  {verificationDescription(status)}.
-                  {status === "unverified"
-                    ? " Unverified items remain visibly distinct and cannot enter a draft as fact."
-                    : null}
-                  {status === "not_found"
-                    ? " The cited text is absent from the pack; it is never presented as authority."
-                    : null}
-                </p>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <aside className="space-y-6">
-          <section className="border-border bg-card rounded-lg border p-5">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <p className="text-accent text-[0.6875rem] font-medium tracking-[0.14em] uppercase">
-                  Provider
-                </p>
-                <h2 className="mt-1 font-serif text-lg font-medium tracking-[-0.01em]">
-                  SampleProvider
-                </h2>
-              </div>
-              <SampleDataBadge />
+              )}
             </div>
-
-            <dl className="border-border/70 mt-5 space-y-3 border-t pt-4 text-xs">
-              <div className="flex items-center justify-between gap-4">
-                <dt className="text-muted-foreground">Jurisdiction</dt>
-                <dd className="font-medium">
-                  {pack.manifest.name} · {pack.manifest.code}
-                </dd>
-              </div>
-              <div className="flex items-center justify-between gap-4">
-                <dt className="text-muted-foreground">Pack version</dt>
-                <dd className="font-medium">{pack.manifest.version}</dd>
-              </div>
-              <div className="flex items-center justify-between gap-4">
-                <dt className="text-muted-foreground">Authorities</dt>
-                <dd className="font-medium">0 records</dd>
-              </div>
-              <div className="flex items-center justify-between gap-4">
-                <dt className="text-muted-foreground">Readings</dt>
-                <dd className="font-medium">0 records</dd>
-              </div>
-            </dl>
-
-            <p className="border-border/70 text-muted-foreground mt-4 border-t pt-4 text-[0.6875rem] leading-relaxed">
-              The provider is scoped to {pack.manifest.name}. A cross-jurisdiction record is
-              rejected at the boundary, never silently returned.
-            </p>
           </section>
 
-          <section className="border-border bg-card rounded-lg border p-5">
-            <p className="text-accent text-[0.6875rem] font-medium tracking-[0.14em] uppercase">
-              Data honesty
-            </p>
-            <p className="text-muted-foreground mt-2 text-sm leading-relaxed">
-              No case law or statutory text is bundled in this build. Only statute titles
-              already supplied in the brief are registered as configuration. Citation patterns
-              remain unconfirmed until Nigerian formats are checked.
-            </p>
-            <Badge variant="unverified" className="mt-4">
-              Citation formats confirm_required
-            </Badge>
+          <section className="border-border bg-card overflow-hidden rounded-md border">
+            <div className="border-border border-b px-5 py-3.5">
+              <h2 className="text-sm font-semibold tracking-[-0.01em]">Reading list</h2>
+            </div>
+            {readings.length === 0 ? (
+              <p className="text-muted-foreground px-5 py-6 text-sm">
+                No reading records available.
+              </p>
+            ) : (
+              <ul className="divide-border divide-y">
+                {readings.map((reading) => (
+                  <li key={reading.id} className="px-5 py-4">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="text-sm font-medium">{reading.title}</p>
+                      {reading.isSample ? <SampleDataBadge /> : null}
+                    </div>
+                    <p className="text-muted-foreground mt-1 text-xs">
+                      {reading.author} · {reading.kind} · {reading.year ?? "Undated"}
+                    </p>
+                    <p className="text-muted-foreground mt-1.5 text-xs leading-relaxed">
+                      {reading.relevanceNote}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </div>
+
+        <aside>
+          <section className="border-border bg-card overflow-hidden rounded-md border">
+            <div className="border-border border-b px-5 py-3.5">
+              <h2 className="text-sm font-semibold tracking-[-0.01em]">Citation checker</h2>
+            </div>
+
+            <form method="get" className="border-border space-y-2.5 border-b px-5 py-4">
+              {matterId ? <input type="hidden" name="matter" value={matterId} /> : null}
+              <Input
+                name="citation"
+                defaultValue={citation}
+                placeholder="Paste a citation"
+                aria-label="Citation"
+              />
+              <SubmitButton size="sm" variant="outline" pendingLabel="Checking…">
+                Check citation
+              </SubmitButton>
+            </form>
+
+            {verification ? (
+              <div className="space-y-3 px-5 py-4">
+                <div className="flex items-center justify-between gap-3">
+                  <p className="text-xs font-medium break-all">{verification.input}</p>
+                  <VerificationBadge status={verification.status} />
+                </div>
+                <p className="text-muted-foreground text-xs leading-relaxed">
+                  {verification.reason}
+                </p>
+                {verification.candidates.length > 0 ? (
+                  <ul className="border-border space-y-2 border-t pt-3">
+                    {verification.candidates.map((candidate) => (
+                      <li key={candidate.authorityId} className="text-xs">
+                        <p className="font-medium">{candidate.title}</p>
+                        <p className="text-muted-foreground">{candidate.citation}</p>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+              </div>
+            ) : (
+              <p className="text-muted-foreground px-5 py-5 text-xs leading-relaxed">
+                Check whether a citation resolves to a record in the active pack.
+              </p>
+            )}
           </section>
         </aside>
       </div>
-
-      <section aria-labelledby="tools-heading">
-        <h2
-          id="tools-heading"
-          className="mb-3 font-serif text-xl font-medium tracking-[-0.015em]"
-        >
-          Research tools
-        </h2>
-        <div className="grid gap-4 md:grid-cols-3">
-          {TOOLS.map((tool) => {
-            const Icon = tool.icon;
-            return (
-              <article
-                key={tool.title}
-                className="border-border bg-card flex flex-col rounded-lg border p-5"
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <Icon aria-hidden="true" className="text-accent size-5" strokeWidth={1.5} />
-                  <Badge variant="outline">{tool.phase}</Badge>
-                </div>
-                <h3 className="mt-8 font-serif text-base font-medium">{tool.title}</h3>
-                <p className="text-muted-foreground mt-2 text-sm leading-relaxed">
-                  {tool.description}
-                </p>
-              </article>
-            );
-          })}
-        </div>
-      </section>
     </div>
   );
 }

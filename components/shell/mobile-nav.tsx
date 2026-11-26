@@ -6,7 +6,6 @@ import { useState } from "react";
 import { Wordmark } from "@/components/brand/wordmark";
 import { SidebarNav } from "@/components/shell/sidebar-nav";
 import { SidebarUser } from "@/components/shell/sidebar-user";
-import { ThemeToggle } from "@/components/shell/theme-toggle";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -54,20 +53,16 @@ export function MobileNav({
           Move between areas of your Juris workspace.
         </SheetDescription>
 
-        <div className="flex items-center justify-between px-5 pt-6 pb-6">
+        <div className="flex items-center px-4 pt-5 pb-4">
           <Wordmark href="/dashboard" tone="paper" />
-          <ThemeToggle tone="sidebar" />
         </div>
 
-        <div className="border-sidebar-border/80 bg-sidebar-active/40 mx-4 mb-5 rounded-md border px-3 py-2.5">
-          <p className="text-sidebar-muted text-[0.625rem] font-medium tracking-[0.14em] uppercase">
-            Workspace
-          </p>
-          <p className="text-sidebar-foreground mt-1 truncate text-[0.8125rem] font-medium">
+        <div className="border-sidebar-border mx-4 mb-4 border-b pb-3.5">
+          <p className="text-sidebar-foreground truncate text-[0.8125rem] font-medium">
             {firmName}
           </p>
-          <p className="text-sidebar-muted mt-0.5 text-[0.6875rem]">
-            {jurisdictionName} · Pack {packVersion}
+          <p className="text-sidebar-muted mt-0.5 truncate text-xs">
+            {jurisdictionName} · v{packVersion}
           </p>
         </div>
 

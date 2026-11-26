@@ -9,7 +9,7 @@ let browserClient: SupabaseClient | undefined;
 
 export function getSupabaseBrowserClient(): SupabaseClient {
   if (browserClient) return browserClient;
-  const { url, anonKey } = requireSupabasePublicConfig();
-  browserClient = createBrowserClient(url, anonKey);
+  const { url, publishableKey } = requireSupabasePublicConfig();
+  browserClient = createBrowserClient(url, publishableKey);
   return browserClient;
 }

@@ -13,9 +13,9 @@ import { requireSupabasePublicConfig } from "@/lib/env";
  */
 export async function createSupabaseServerClient(): Promise<SupabaseClient> {
   const cookieStore = await cookies();
-  const { url, anonKey } = requireSupabasePublicConfig();
+  const { url, publishableKey } = requireSupabasePublicConfig();
 
-  return createServerClient(url, anonKey, {
+  return createServerClient(url, publishableKey, {
     cookies: {
       getAll() {
         return cookieStore.getAll();

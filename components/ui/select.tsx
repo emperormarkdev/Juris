@@ -9,9 +9,9 @@ function Select({ className, children, ...props }: React.ComponentProps<"select"
       <select
         data-slot="select"
         className={cn(
-          "border-input bg-card h-10 w-full appearance-none rounded-md border pr-9 pl-3",
-          "text-foreground text-sm transition-[border-color,box-shadow] duration-150",
-          "focus-visible:border-ring focus-visible:ring-ring/25 focus-visible:ring-2 focus-visible:outline-none",
+          "border-input bg-background h-10 w-full appearance-none rounded-md border pr-9 pl-3",
+          "text-foreground text-sm transition-colors duration-150",
+          "focus-visible:border-foreground focus-visible:ring-ring/20 focus-visible:ring-2 focus-visible:outline-none",
           "disabled:cursor-not-allowed disabled:opacity-50",
           className,
         )}

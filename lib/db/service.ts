@@ -12,8 +12,8 @@ import { requireSupabaseServiceConfig } from "@/lib/env.server";
  * authorization checks.
  */
 export function createSupabaseServiceClient(): SupabaseClient {
-  const { url, serviceRoleKey } = requireSupabaseServiceConfig();
-  return createClient(url, serviceRoleKey, {
+  const { url, secretKey } = requireSupabaseServiceConfig();
+  return createClient(url, secretKey, {
     auth: {
       autoRefreshToken: false,
       persistSession: false,

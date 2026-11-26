@@ -57,7 +57,7 @@ function SheetTitle({
 }: React.ComponentProps<typeof SheetPrimitive.Title>) {
   return (
     <SheetPrimitive.Title
-      className={cn("text-sidebar-foreground font-serif text-lg", className)}
+      className={cn("text-sidebar-foreground text-base font-semibold", className)}
       {...props}
     />
   );

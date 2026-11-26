@@ -3,21 +3,18 @@ import type { Metadata } from "next";
 import { ForgotPasswordForm } from "@/components/auth/forgot-password-form";
 
 export const metadata: Metadata = {
-  title: "Reset your password",
+  title: "Reset password",
 };
 
 export default function ForgotPasswordPage() {
   return (
     <div>
-      <header className="mb-8">
-        <p className="text-accent mb-2 text-[0.6875rem] font-medium tracking-[0.16em] uppercase">
-          Account access
-        </p>
-        <h1 className="font-serif text-[2.15rem] leading-tight font-medium tracking-[-0.03em]">
-          Reset your password
+      <header className="mb-6">
+        <h1 className="text-2xl leading-tight font-semibold tracking-[-0.025em]">
+          Reset password
         </h1>
-        <p className="text-muted-foreground mt-3 text-sm leading-relaxed">
-          Enter the email address on your account. If it exists, we will send a reset link.
+        <p className="text-muted-foreground mt-1.5 text-sm">
+          We&apos;ll send a reset link if an account exists for this email.
         </p>
       </header>
 

@@ -6,22 +6,26 @@ loadEnv({ path: ".env.local" });
 loadEnv();
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
-const ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "";
-const SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY ?? "";
-const HAS_CREDENTIALS = Boolean(SUPABASE_URL && ANON_KEY && SERVICE_ROLE_KEY);
+const PUBLISHABLE_KEY =
+  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ??
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ??
+  "";
+const SECRET_KEY =
+  process.env.SUPABASE_SECRET_KEY ?? process.env.SUPABASE_SERVICE_ROLE_KEY ?? "";
+const HAS_CREDENTIALS = Boolean(SUPABASE_URL && PUBLISHABLE_KEY && SECRET_KEY);
 
 const PASSWORD = "Juris-RLS-Test-9f3a!";
 const NG_JURISDICTION_ID = "00000000-0000-4000-8000-000000000001";
 const BUCKET = "matter-documents";
 
 function serviceClient(): SupabaseClient {
-  return createClient(SUPABASE_URL, SERVICE_ROLE_KEY, {
+  return createClient(SUPABASE_URL, SECRET_KEY, {
     auth: { autoRefreshToken: false, persistSession: false },
   });
 }
 
 function userClient(): SupabaseClient {
-  return createClient(SUPABASE_URL, ANON_KEY, {
+  return createClient(SUPABASE_URL, PUBLISHABLE_KEY, {
     auth: { autoRefreshToken: false, persistSession: false },
   });
 }
@@ -47,6 +51,13 @@ describe.skipIf(!HAS_CREDENTIALS)("cross-firm isolation (RLS + storage)", () => 
 
   beforeAll(async () => {
     expect(HAS_CREDENTIALS).toBe(true);
+
+    const schemaCheck = await admin.from("firms").select("id").limit(1);
+    if (schemaCheck.error) {
+      throw new Error(
+        `Juris is not installed in this Supabase project (${schemaCheck.error.message}). Apply db/migrations/0001 to 0010 in order, then rerun npm run test:rls.`,
+      );
+    }
 
     const createdA = await admin.auth.admin.createUser({
       email: emailA,

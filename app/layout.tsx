@@ -1,20 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Source_Serif_4 } from "next/font/google";
+import { Plus_Jakarta_Sans } from "next/font/google";
 import type { ReactNode } from "react";
 
 import { ThemeProvider } from "@/components/theme-provider";
 
 import "./globals.css";
 
-const inter = Inter({
+const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  variable: "--font-inter",
-  display: "swap",
-});
-
-const sourceSerif = Source_Serif_4({
-  subsets: ["latin"],
-  variable: "--font-source-serif",
+  variable: "--font-jakarta",
   display: "swap",
 });
 
@@ -24,7 +18,7 @@ export const metadata: Metadata = {
     template: "%s · Juris",
   },
   description:
-    "A private research and drafting workspace for legal teams. Authorities traced to source, with verification built in.",
+    "Private legal research and drafting workspace with record-backed authority verification.",
   applicationName: "Juris",
   robots: {
     index: false,
@@ -35,16 +29,17 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  colorScheme: "light dark",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f6f1e7" },
-    { media: "(prefers-color-scheme: dark)", color: "#0d1521" },
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#0c0c0d" },
   ],
 };
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`${inter.variable} ${sourceSerif.variable} min-h-svh antialiased`}>
+      <body className={`${plusJakartaSans.variable} min-h-svh antialiased`}>
         <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>
