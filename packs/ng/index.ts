@@ -1,0 +1,67 @@
+import { ngCitationFormats } from "@/packs/ng/citation-formats";
+import { ngCourts } from "@/packs/ng/courts";
+import { ngLegislation } from "@/packs/ng/legislation";
+import { ngLimitationPeriods } from "@/packs/ng/limitation-periods";
+import type { JurisdictionPack } from "@/lib/packs/types";
+
+export const ngPack = {
+  manifest: {
+    code: "ng",
+    name: "Nigeria",
+    version: "1.0.0-draft",
+    status: "draft",
+    supportedStates: [
+      "Abia",
+      "Adamawa",
+      "Akwa Ibom",
+      "Anambra",
+      "Bauchi",
+      "Bayelsa",
+      "Benue",
+      "Borno",
+      "Cross River",
+      "Delta",
+      "Ebonyi",
+      "Edo",
+      "Ekiti",
+      "Enugu",
+      "FCT",
+      "Gombe",
+      "Imo",
+      "Jigawa",
+      "Kaduna",
+      "Kano",
+      "Katsina",
+      "Kebbi",
+      "Kogi",
+      "Kwara",
+      "Lagos",
+      "Nasarawa",
+      "Niger",
+      "Ogun",
+      "Ondo",
+      "Osun",
+      "Oyo",
+      "Plateau",
+      "Rivers",
+      "Sokoto",
+      "Taraba",
+      "Yobe",
+      "Zamfara",
+    ],
+    createdAt: "2026-11-26",
+    notes:
+      "Draft foundation pack. Court binding descriptions, legislation details and citation formats require Nigerian legal review. No case law or statutory text is bundled.",
+  },
+  courts: ngCourts,
+  citationFormats: ngCitationFormats,
+  legislation: ngLegislation,
+  limitationPeriods: ngLimitationPeriods,
+  templates: [],
+  promptRules: [
+    "Use only authorities resolved by the application's legal-data layer. Never cite from model memory.",
+    "Never mix the Criminal Code and the Penal Code. Require the matter's criminal law regime before generating criminal strategy.",
+    "Label any foreign authority as persuasive only and never present it as binding.",
+    "Do not assert a limitation period unless it is present in the jurisdiction pack.",
+  ],
+} satisfies JurisdictionPack;
