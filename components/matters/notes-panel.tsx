@@ -1,6 +1,5 @@
-import { Trash2 } from "lucide-react";
-
 import { addNoteAction, deleteNoteAction } from "@/app/(app)/matters/actions";
+import { ConfirmDeleteButton } from "@/components/common/confirm-delete-button";
 import { SubmitButton } from "@/components/common/submit-button";
 import type { NoteRecord } from "@/lib/db/types";
 import { formatShortDate } from "@/lib/utils/dates";
@@ -47,14 +46,7 @@ export function NotesPanel({
                 </div>
                 {note.author_id === currentUserId || isOwner ? (
                   <form action={deleteNoteAction.bind(null, matterId, note.id)}>
-                    <SubmitButton
-                      variant="ghost"
-                      size="icon-sm"
-                      aria-label="Delete note"
-                      title="Delete note"
-                    >
-                      <Trash2 aria-hidden="true" className="size-3.5" />
-                    </SubmitButton>
+                    <ConfirmDeleteButton compact ariaLabel="Delete note" />
                   </form>
                 ) : null}
               </div>

@@ -1,7 +1,8 @@
-import { Download, FileText, Trash2, Upload } from "lucide-react";
+import { Download, FileText, Upload } from "lucide-react";
 import Link from "next/link";
 
 import { deleteDocumentAction, uploadDocumentAction } from "@/app/(app)/matters/actions";
+import { ConfirmDeleteButton } from "@/components/common/confirm-delete-button";
 import { SubmitButton } from "@/components/common/submit-button";
 import { Badge } from "@/components/ui/badge";
 import { Select } from "@/components/ui/select";
@@ -75,14 +76,7 @@ export function DocumentPanel({
                   </Link>
                   {canWrite ? (
                     <form action={deleteDocumentAction.bind(null, matterId, document.id)}>
-                      <SubmitButton
-                        variant="ghost"
-                        size="icon-sm"
-                        aria-label={`Delete ${document.name}`}
-                        title="Delete document"
-                      >
-                        <Trash2 aria-hidden="true" className="size-3.5" />
-                      </SubmitButton>
+                      <ConfirmDeleteButton compact ariaLabel={`Delete ${document.name}`} />
                     </form>
                   ) : null}
                 </div>

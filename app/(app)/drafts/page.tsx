@@ -31,10 +31,10 @@ export default async function DraftsPage() {
         title="Drafts"
         description="Working drafts across firm matters."
         actions={
-          <Button size="sm" asChild>
-            <Link href="/matters/new">
+          <Button size="sm" variant="outline" asChild>
+            <Link href={matters.length > 0 ? "/matters" : "/matters/new"}>
               <PenLine aria-hidden="true" className="size-3.5" />
-              New matter
+              {matters.length > 0 ? "Open a matter" : "New matter"}
             </Link>
           </Button>
         }

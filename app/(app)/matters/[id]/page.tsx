@@ -127,6 +127,33 @@ export default async function MatterPage({
 
       <FlashMessage error={value(query.error)} notice={value(query.notice)} />
 
+      <nav
+        aria-label="Matter sections"
+        className="border-border -mx-1 flex gap-1 overflow-x-auto border-b pb-2 text-xs"
+      >
+        {[
+          { href: "#documents", label: "Documents", count: documents.length },
+          { href: "#snapshot", label: "Snapshot" },
+          { href: "#strategy", label: "Strategy" },
+          { href: "#opposing", label: "Opposing" },
+          { href: "#drafts", label: "Drafts", count: drafts.length },
+          { href: "#deadlines", label: "Deadlines", count: deadlines.length },
+          { href: "#notes", label: "Notes", count: notes.length },
+          { href: "#authorities", label: "Authorities", count: authorities.length },
+        ].map((item) => (
+          <a
+            key={item.href}
+            href={item.href}
+            className="text-muted-foreground hover:bg-secondary hover:text-foreground inline-flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1.5 font-medium transition-colors"
+          >
+            <span>{item.label}</span>
+            {typeof item.count === "number" ? (
+              <span className="text-muted-foreground/80 tabular-nums">{item.count}</span>
+            ) : null}
+          </a>
+        ))}
+      </nav>
+
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1.55fr)_minmax(20rem,0.75fr)]">
         <div className="space-y-6">
           <section className="border-border bg-card rounded-md border p-5">
@@ -168,56 +195,72 @@ export default async function MatterPage({
             ) : null}
           </section>
 
-          <DocumentPanel matterId={matter.id} documents={documents} canWrite={canWrite} />
+          <div id="documents" className="scroll-mt-20">
+            <DocumentPanel matterId={matter.id} documents={documents} canWrite={canWrite} />
+          </div>
 
-          <SnapshotPanel
-            matterId={matter.id}
-            snapshot={snapshot}
-            documents={documents}
-            canWrite={canWrite}
-            aiConfigured={aiConfigured}
-          />
+          <div id="snapshot" className="scroll-mt-20">
+            <SnapshotPanel
+              matterId={matter.id}
+              snapshot={snapshot}
+              documents={documents}
+              canWrite={canWrite}
+              aiConfigured={aiConfigured}
+            />
+          </div>
 
-          <StrategyPanel
-            matterId={matter.id}
-            strategy={strategy}
-            canWrite={canWrite}
-            aiConfigured={aiConfigured}
-            hasSnapshot={Boolean(snapshot)}
-          />
+          <div id="strategy" className="scroll-mt-20">
+            <StrategyPanel
+              matterId={matter.id}
+              strategy={strategy}
+              canWrite={canWrite}
+              aiConfigured={aiConfigured}
+              hasSnapshot={Boolean(snapshot)}
+            />
+          </div>
 
-          <OpposingPanel
-            matterId={matter.id}
-            opposing={opposing}
-            canWrite={canWrite}
-            aiConfigured={aiConfigured}
-            hasSnapshot={Boolean(snapshot)}
-          />
+          <div id="opposing" className="scroll-mt-20">
+            <OpposingPanel
+              matterId={matter.id}
+              opposing={opposing}
+              canWrite={canWrite}
+              aiConfigured={aiConfigured}
+              hasSnapshot={Boolean(snapshot)}
+            />
+          </div>
 
-          <DraftsPanel
-            matterId={matter.id}
-            drafts={drafts}
-            canWrite={canWrite}
-            aiConfigured={aiConfigured}
-            hasSnapshot={Boolean(snapshot)}
-          />
+          <div id="drafts" className="scroll-mt-20">
+            <DraftsPanel
+              matterId={matter.id}
+              drafts={drafts}
+              canWrite={canWrite}
+              aiConfigured={aiConfigured}
+              hasSnapshot={Boolean(snapshot)}
+            />
+          </div>
         </div>
 
         <aside className="space-y-6">
-          <DeadlinePanel
-            matterId={matter.id}
-            deadlines={deadlines}
-            canWrite={canWrite}
-            aiConfigured={aiConfigured}
-          />
-          <NotesPanel
-            matterId={matter.id}
-            notes={notes}
-            authorNames={authorNames}
-            currentUserId={context.profile.id}
-            isOwner={context.profile.role === "owner"}
-          />
-          <AuthoritiesPanel matterId={matter.id} authorities={authorities} />
+          <div id="deadlines" className="scroll-mt-20">
+            <DeadlinePanel
+              matterId={matter.id}
+              deadlines={deadlines}
+              canWrite={canWrite}
+              aiConfigured={aiConfigured}
+            />
+          </div>
+          <div id="notes" className="scroll-mt-20">
+            <NotesPanel
+              matterId={matter.id}
+              notes={notes}
+              authorNames={authorNames}
+              currentUserId={context.profile.id}
+              isOwner={context.profile.role === "owner"}
+            />
+          </div>
+          <div id="authorities" className="scroll-mt-20">
+            <AuthoritiesPanel matterId={matter.id} authorities={authorities} />
+          </div>
         </aside>
       </div>
     </div>

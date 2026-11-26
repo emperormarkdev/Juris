@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
-import { ArrowLeft, History, Trash2 } from "lucide-react";
+import { ArrowLeft, History } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { deleteDraftAction, restoreDraftVersionAction } from "@/app/(app)/drafts/actions";
+import { ConfirmDeleteButton } from "@/components/common/confirm-delete-button";
 import { FlashMessage } from "@/components/common/flash-message";
 import { PageHeader } from "@/components/common/page-header";
 import { SubmitButton } from "@/components/common/submit-button";
@@ -75,10 +76,7 @@ export default async function DraftPage({
             </Badge>
             {canDelete ? (
               <form action={deleteDraftAction.bind(null, draft.id)}>
-                <SubmitButton variant="ghost" size="sm" pendingLabel="Deleting…">
-                  <Trash2 aria-hidden="true" className="size-3.5" />
-                  Delete
-                </SubmitButton>
+                <ConfirmDeleteButton label="Delete" ariaLabel="Delete draft" />
               </form>
             ) : null}
           </>

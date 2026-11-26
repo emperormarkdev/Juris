@@ -102,6 +102,7 @@ export default async function ResearchPage({
               className="border-border grid gap-3 border-b px-5 py-4 sm:grid-cols-[minmax(0,1fr)_9rem_auto]"
             >
               {matterId ? <input type="hidden" name="matter" value={matterId} /> : null}
+              {citation ? <input type="hidden" name="citation" value={citation} /> : null}
               <Input
                 name="q"
                 defaultValue={q}
@@ -115,10 +116,27 @@ export default async function ResearchPage({
                 <option value="rule">Rule</option>
                 <option value="regulation">Regulation</option>
               </Select>
-              <Button type="submit" size="sm">
-                <Search aria-hidden="true" className="size-3.5" />
-                Search
-              </Button>
+              <div className="flex items-center gap-2">
+                <Button type="submit" size="sm">
+                  <Search aria-hidden="true" className="size-3.5" />
+                  Search
+                </Button>
+                {q || kind ? (
+                  <Link
+                    href={
+                      matterId || citation
+                        ? `/research?${new URLSearchParams({
+                            ...(matterId ? { matter: matterId } : {}),
+                            ...(citation ? { citation } : {}),
+                          }).toString()}`
+                        : "/research"
+                    }
+                    className="text-muted-foreground hover:text-foreground text-xs"
+                  >
+                    Clear
+                  </Link>
+                ) : null}
+              </div>
             </form>
 
             <div>
@@ -218,15 +236,35 @@ export default async function ResearchPage({
 
             <form method="get" className="border-border space-y-2.5 border-b px-5 py-4">
               {matterId ? <input type="hidden" name="matter" value={matterId} /> : null}
+              {q ? <input type="hidden" name="q" value={q} /> : null}
+              {kind ? <input type="hidden" name="kind" value={kind} /> : null}
               <Input
                 name="citation"
                 defaultValue={citation}
                 placeholder="Paste a citation"
                 aria-label="Citation"
               />
-              <SubmitButton size="sm" variant="outline" pendingLabel="Checking…">
-                Check citation
-              </SubmitButton>
+              <div className="flex items-center gap-3">
+                <SubmitButton size="sm" variant="outline" pendingLabel="Checking…">
+                  Check citation
+                </SubmitButton>
+                {citation ? (
+                  <Link
+                    href={
+                      matterId || q || kind
+                        ? `/research?${new URLSearchParams({
+                            ...(matterId ? { matter: matterId } : {}),
+                            ...(q ? { q } : {}),
+                            ...(kind ? { kind } : {}),
+                          }).toString()}`
+                        : "/research"
+                    }
+                    className="text-muted-foreground hover:text-foreground text-xs"
+                  >
+                    Clear
+                  </Link>
+                ) : null}
+              </div>
             </form>
 
             {verification ? (
