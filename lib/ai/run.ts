@@ -33,6 +33,9 @@ export function friendlyAiError(error: unknown): string {
   if (message.includes("NOT_AUTHORISED")) {
     return "Your role does not allow this action.";
   }
+  if (/\b(503|429|UNAVAILABLE|high demand|overloaded)\b/i.test(message)) {
+    return "The AI service is temporarily busy. Please try again in a few seconds.";
+  }
   return message;
 }
 
