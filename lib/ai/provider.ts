@@ -1,19 +1,28 @@
 import "server-only";
 
-import { AnthropicProvider } from "@/lib/ai/anthropic";
+import { GeminiProvider } from "@/lib/ai/gemini";
 import type { AiProvider } from "@/lib/ai/types";
 
+const DEFAULT_GEMINI_MODEL = "gemini-4-hydrogen";
+
+function readGeminiKey(): string | undefined {
+  return process.env.GEMINI_API_KEY?.trim() || process.env.GOOGLE_API_KEY?.trim() || undefined;
+}
+
 export function isAiConfigured(): boolean {
-  return Boolean(process.env.ANTHROPIC_API_KEY?.trim());
+  return Boolean(readGeminiKey());
 }
 
 export function getAiProvider(): AiProvider {
-  const apiKey = process.env.ANTHROPIC_API_KEY?.trim();
+  const apiKey = readGeminiKey();
   if (!apiKey) {
     throw new Error(
-      "AI analysis is not configured. Add ANTHROPIC_API_KEY to .env.local and restart the server.",
+      "AI analysis is not configured. Add GEMINI_API_KEY to your environment variables and redeploy.",
     );
   }
 
-  return new AnthropicProvider(apiKey, process.env.AI_MODEL?.trim() || "claude-sonnet-5-5");
+  const model =
+    process.env.GEMINI_MODEL?.trim() || process.env.AI_MODEL?.trim() || DEFAULT_GEMINI_MODEL;
+
+  return new GeminiProvider(apiKey, model);
 }

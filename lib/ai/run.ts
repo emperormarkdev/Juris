@@ -27,8 +27,8 @@ export function friendlyAiError(error: unknown): string {
   if (message.includes("AI_QUOTA_EXCEEDED")) {
     return "This firm has reached its AI allowance for the month. You can still edit and export existing work.";
   }
-  if (message.includes("ANTHROPIC_API_KEY")) {
-    return "AI analysis is not configured yet. Add ANTHROPIC_API_KEY to .env.local and restart the server.";
+  if (message.includes("GEMINI_API_KEY") || message.includes("ANTHROPIC_API_KEY")) {
+    return "AI analysis is not configured. Add GEMINI_API_KEY to your environment variables.";
   }
   if (message.includes("NOT_AUTHORISED")) {
     return "Your role does not allow this action.";
