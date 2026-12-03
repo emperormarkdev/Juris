@@ -48,8 +48,16 @@ const createMatterSchema = z.object({
   ]),
 });
 
-function matterUrl(matterId: string, kind: "error" | "notice", message: string): string {
-  return `/matters/${matterId}?${kind}=${encodeURIComponent(message)}`;
+function matterUrl(
+  matterId: string,
+  kind: "error" | "notice",
+  message: string,
+  tab?: "overview" | "analysis" | "drafts" | "activity",
+): string {
+  const params = new URLSearchParams();
+  if (tab && tab !== "overview") params.set("tab", tab);
+  params.set(kind, message);
+  return `/matters/${matterId}?${params.toString()}`;
 }
 
 function isRedirect(error: unknown): boolean {
@@ -339,8 +347,8 @@ export async function setMatterStatusAction(
 export async function addNoteAction(matterId: string, formData: FormData): Promise<void> {
   const context = await requireSessionContext();
   const body = String(formData.get("body") ?? "").trim();
-  if (!body) redirect(matterUrl(matterId, "error", "Write a note first."));
-  if (body.length > 50_000) redirect(matterUrl(matterId, "error", "That note is too long."));
+  if (!body) redirect(matterUrl(matterId, "error", "Write a note first.", "activity"));
+  if (body.length > 50_000) redirect(matterUrl(matterId, "error", "That note is too long.", "activity"));
 
   const supabase = await createSupabaseServerClient();
   const { error } = await supabase.from("notes").insert({
@@ -349,9 +357,9 @@ export async function addNoteAction(matterId: string, formData: FormData): Promi
     author_id: context.profile.id,
     body,
   });
-  if (error) redirect(matterUrl(matterId, "error", error.message));
+  if (error) redirect(matterUrl(matterId, "error", error.message, "activity"));
   revalidatePath(`/matters/${matterId}`);
-  redirect(matterUrl(matterId, "notice", "Note added."));
+  redirect(matterUrl(matterId, "notice", "Note added.", "activity"));
 }
 
 export async function deleteNoteAction(
@@ -366,9 +374,9 @@ export async function deleteNoteAction(
     .delete()
     .eq("id", noteId)
     .eq("matter_id", matterId);
-  if (error) redirect(matterUrl(matterId, "error", error.message));
+  if (error) redirect(matterUrl(matterId, "error", error.message, "activity"));
   revalidatePath(`/matters/${matterId}`);
-  redirect(matterUrl(matterId, "notice", "Note deleted."));
+  redirect(matterUrl(matterId, "notice", "Note deleted.", "activity"));
 }
 
 const deadlineSchema = z.object({
@@ -405,10 +413,10 @@ export async function addDeadlineAction(matterId: string, formData: FormData): P
     confidence: parsed.data.confidence,
     created_by: context.profile.id,
   });
-  if (error) redirect(matterUrl(matterId, "error", error.message));
+  if (error) redirect(matterUrl(matterId, "error", error.message, "activity"));
   revalidatePath(`/matters/${matterId}`);
   revalidatePath("/deadlines");
-  redirect(matterUrl(matterId, "notice", "Deadline added."));
+  redirect(matterUrl(matterId, "notice", "Deadline added.", "activity"));
 }
 
 export async function toggleDeadlineAction(
@@ -419,7 +427,7 @@ export async function toggleDeadlineAction(
 ): Promise<void> {
   const context = await requireSessionContext();
   if (!canWriteMatters(context.profile.role)) {
-    redirect(matterUrl(matterId, "error", "Your role cannot change deadlines."));
+    redirect(matterUrl(matterId, "error", "Your role cannot change deadlines.", "activity"));
   }
   const supabase = await createSupabaseServerClient();
   const { error } = await supabase
@@ -428,10 +436,10 @@ export async function toggleDeadlineAction(
     .eq("id", deadlineId)
     .eq("matter_id", matterId)
     .eq("firm_id", context.firm.id);
-  if (error) redirect(matterUrl(matterId, "error", error.message));
+  if (error) redirect(matterUrl(matterId, "error", error.message, "activity"));
   revalidatePath(`/matters/${matterId}`);
   revalidatePath("/deadlines");
-  redirect(matterUrl(matterId, "notice", "Deadline updated."));
+  redirect(matterUrl(matterId, "notice", "Deadline updated.", "activity"));
 }
 
 async function generateForMatter(
@@ -476,12 +484,12 @@ async function generateForMatter(
       });
       if (error) throw new Error(error.message);
       revalidatePath(`/matters/${matterId}`);
-      redirect(matterUrl(matterId, "notice", "Case snapshot generated. Review every fact."));
+      redirect(matterUrl(matterId, "notice", "Case snapshot ready.", "analysis"));
     }
 
     if (mode === "strategy") {
       if (!snapshot) {
-        redirect(matterUrl(matterId, "error", "Generate a case snapshot before the strategy."));
+        redirect(matterUrl(matterId, "error", "Generate a case snapshot first.", "analysis"));
       }
       const result = await runAiGeneration(
         supabase,
@@ -501,16 +509,12 @@ async function generateForMatter(
       });
       if (error) throw new Error(error.message);
       revalidatePath(`/matters/${matterId}`);
-      redirect(
-        matterUrl(matterId, "notice", "Strategy generated. Treat it as working analysis."),
-      );
+      redirect(matterUrl(matterId, "notice", "Strategy ready.", "analysis"));
     }
 
     if (mode === "opposing") {
       if (!snapshot) {
-        redirect(
-          matterUrl(matterId, "error", "Generate a case snapshot before testing the case."),
-        );
+        redirect(matterUrl(matterId, "error", "Generate a case snapshot first.", "analysis"));
       }
       const result = await runAiGeneration(
         supabase,
@@ -530,7 +534,7 @@ async function generateForMatter(
       });
       if (error) throw new Error(error.message);
       revalidatePath(`/matters/${matterId}`);
-      redirect(matterUrl(matterId, "notice", "Opposing-counsel analysis generated."));
+      redirect(matterUrl(matterId, "notice", "Opposing analysis ready.", "analysis"));
     }
 
     const result = await runAiGeneration(supabase, matterId, deadlinesRequest(matterContext));
@@ -559,13 +563,15 @@ async function generateForMatter(
         matterId,
         "notice",
         explicit.length > 0
-          ? `${explicit.length} expressly stated deadline${explicit.length === 1 ? "" : "s"} extracted. Verify each date.`
-          : "No expressly stated deadline was found. Juris did not calculate one.",
+          ? `${explicit.length} deadline${explicit.length === 1 ? "" : "s"} extracted.`
+          : "No explicit dates found in documents.",
+        "activity",
       ),
     );
   } catch (error) {
     if (isRedirect(error)) throw error;
-    redirect(matterUrl(matterId, "error", friendlyAiError(error)));
+    const errorTab = mode === "deadlines" ? "activity" : "analysis";
+    redirect(matterUrl(matterId, "error", friendlyAiError(error), errorTab));
   }
 }
 

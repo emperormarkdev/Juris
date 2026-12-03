@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { AppSidebar } from "@/components/shell/app-sidebar";
+import { MobileBottomNav } from "@/components/shell/mobile-bottom-nav";
 import { MobileHeader } from "@/components/shell/mobile-header";
 import { requireSessionContext } from "@/lib/auth/guards";
 import { getDefaultPack } from "@/lib/packs/registry";
@@ -29,9 +30,13 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
 
       <div className="flex min-h-svh flex-col">
         <MobileHeader {...shellProps} />
-        <main id="main-content" className="flex-1 px-4 py-6 sm:px-8 sm:py-8 lg:px-10 xl:px-12">
+        <main
+          id="main-content"
+          className="flex-1 px-4 pt-5 pb-24 sm:px-8 sm:pt-7 lg:px-10 lg:pb-10 xl:px-12"
+        >
           <div className="mx-auto w-full max-w-[74rem]">{children}</div>
         </main>
+        <MobileBottomNav />
       </div>
     </div>
   );

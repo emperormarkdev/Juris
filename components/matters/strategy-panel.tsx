@@ -39,7 +39,7 @@ export function StrategyPanel({
                 !hasSnapshot
                   ? "Generate a case snapshot first"
                   : !aiConfigured
-                    ? "Configure ANTHROPIC_API_KEY to enable analysis"
+                    ? "Configure your AI API key to enable analysis"
                     : undefined
               }
             >
@@ -57,7 +57,7 @@ export function StrategyPanel({
               ? "Generate a case snapshot before building strategy."
               : aiConfigured
                 ? "Build a case strategy from the snapshot and matter documents."
-                : "Configure ANTHROPIC_API_KEY in .env.local to build strategy."}
+                : "Configure your AI API key to build strategy."}
           </p>
         </div>
       ) : (

@@ -35,7 +35,7 @@ export function SnapshotPanel({
               size="sm"
               pendingLabel="Generating…"
               disabled={!aiConfigured}
-              title={aiConfigured ? undefined : "Configure ANTHROPIC_API_KEY to enable analysis"}
+              title={aiConfigured ? undefined : "Configure your AI API key to enable analysis"}
             >
               {snapshot ? <RefreshCw aria-hidden="true" className="size-3.5" /> : null}
               {snapshot ? "Regenerate" : "Generate"}
@@ -48,8 +48,8 @@ export function SnapshotPanel({
         <div className="px-5 py-6">
           <p className="text-muted-foreground text-sm">
             {aiConfigured
-              ? "Upload documents and generate a case snapshot."
-              : "Configure ANTHROPIC_API_KEY in .env.local to generate snapshots."}
+              ? "Generate a structured summary of facts, parties, issues, and missing information from your brief."
+              : "Configure your AI API key to generate case snapshots."}
           </p>
         </div>
       ) : (

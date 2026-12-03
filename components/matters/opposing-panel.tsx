@@ -34,7 +34,7 @@ export function OpposingPanel({
                 !hasSnapshot
                   ? "Generate a case snapshot first"
                   : !aiConfigured
-                    ? "Configure ANTHROPIC_API_KEY to enable analysis"
+                    ? "Configure your AI API key to enable analysis"
                     : undefined
               }
             >

@@ -1,4 +1,4 @@
-import { Check, RotateCcw } from "lucide-react";
+import { Check, ChevronDown, RotateCcw } from "lucide-react";
 
 import {
   addDeadlineAction,
@@ -36,7 +36,7 @@ export function DeadlinePanel({
               size="sm"
               pendingLabel="Extracting…"
               disabled={!aiConfigured}
-              title={aiConfigured ? undefined : "Configure ANTHROPIC_API_KEY to enable extraction"}
+              title={aiConfigured ? undefined : "Configure your AI API key to enable extraction"}
             >
               Extract dates
             </SubmitButton>
@@ -50,7 +50,7 @@ export function DeadlinePanel({
           return (
             <li
               key={deadline.id}
-              className="flex flex-col gap-2 px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between"
+              className="flex items-center justify-between gap-3 px-5 py-3.5"
             >
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
@@ -105,26 +105,35 @@ export function DeadlinePanel({
       </ul>
 
       {canWrite ? (
-        <form
-          action={addDeadlineAction.bind(null, matterId)}
-          className="border-border bg-secondary/20 space-y-3 border-t px-5 py-4"
-        >
-          <div className="grid gap-2.5 sm:grid-cols-[minmax(0,1fr)_9rem_8rem]">
-            <Input name="title" placeholder="Deadline" required maxLength={160} />
-            <Input name="due_date" type="date" required aria-label="Due date" />
-            <Select name="confidence" defaultValue="moderate" aria-label="Confidence">
-              <option value="strong">Strong</option>
-              <option value="moderate">Moderate</option>
-              <option value="weak">Weak</option>
-            </Select>
-          </div>
-          <Input name="basis" placeholder="Basis (optional)" maxLength={500} />
-          <div className="flex justify-end">
-            <SubmitButton size="sm" variant="outline" pendingLabel="Adding…">
-              Add deadline
-            </SubmitButton>
-          </div>
-        </form>
+        <details className="border-border bg-secondary/20 group border-t">
+          <summary className="text-muted-foreground hover:text-foreground flex cursor-pointer list-none items-center justify-between px-5 py-3 text-xs font-medium transition-colors">
+            <span>Add deadline</span>
+            <ChevronDown
+              aria-hidden="true"
+              className="size-3.5 transition-transform group-open:rotate-180"
+            />
+          </summary>
+          <form
+            action={addDeadlineAction.bind(null, matterId)}
+            className="border-border space-y-2.5 border-t px-5 py-4"
+          >
+            <Input name="title" placeholder="Deadline title" required maxLength={160} />
+            <div className="grid grid-cols-2 gap-2.5">
+              <Input name="due_date" type="date" required aria-label="Due date" />
+              <Select name="confidence" defaultValue="moderate" aria-label="Confidence">
+                <option value="strong">Strong</option>
+                <option value="moderate">Moderate</option>
+                <option value="weak">Weak</option>
+              </Select>
+            </div>
+            <Input name="basis" placeholder="Basis (optional)" maxLength={500} />
+            <div className="flex justify-end">
+              <SubmitButton size="sm" variant="outline" pendingLabel="Adding…">
+                Add deadline
+              </SubmitButton>
+            </div>
+          </form>
+        </details>
       ) : null}
     </section>
   );

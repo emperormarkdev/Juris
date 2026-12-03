@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ChevronRight, Plus, Users } from "lucide-react";
+import { ChevronRight, Plus } from "lucide-react";
 import Link from "next/link";
 
 import { PageHeader } from "@/components/common/page-header";
@@ -33,84 +33,63 @@ export default async function DashboardPage() {
   const today = formatLongDate(new Date());
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <PageHeader
         title={context.firm.name}
         description={today}
         actions={
-          <>
-            <Button variant="outline" size="sm" asChild>
-              <Link href="/settings/members">
-                <Users aria-hidden="true" className="size-3.5" />
-                Members
-              </Link>
-            </Button>
-            <Button size="sm" asChild>
-              <Link href="/matters/new">
-                <Plus aria-hidden="true" className="size-3.5" />
-                New matter
-              </Link>
-            </Button>
-          </>
+          <Button size="sm" asChild>
+            <Link href="/matters/new">
+              <Plus aria-hidden="true" className="size-3.5" />
+              New matter
+            </Link>
+          </Button>
         }
       />
 
       <section
         aria-label="Workspace summary"
-        className="border-border bg-card divide-border grid divide-y rounded-md border sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:grid-cols-4"
+        className="border-border bg-card grid grid-cols-2 overflow-hidden rounded-md border lg:grid-cols-4"
       >
-        <div className="px-5 py-4">
+        <Link
+          href="/matters"
+          className="border-border hover:bg-secondary/40 border-r border-b px-4 py-3.5 transition-colors lg:border-b-0"
+        >
           <p className="text-muted-foreground text-xs">Active matters</p>
-          <p className="mt-1.5 text-2xl font-semibold tracking-[-0.02em] tabular-nums">
+          <p className="mt-1 text-xl font-semibold tracking-[-0.02em] tabular-nums sm:text-2xl">
             {counts.activeMatters}
           </p>
-          <p className="text-muted-foreground mt-1 text-xs">{counts.matters} total</p>
-        </div>
+        </Link>
 
-        <div className="px-5 py-4">
+        <Link
+          href="/drafts"
+          className="border-border hover:bg-secondary/40 border-b px-4 py-3.5 transition-colors lg:border-r lg:border-b-0"
+        >
           <p className="text-muted-foreground text-xs">Drafts</p>
-          <p className="mt-1.5 text-2xl font-semibold tracking-[-0.02em] tabular-nums">
+          <p className="mt-1 text-xl font-semibold tracking-[-0.02em] tabular-nums sm:text-2xl">
             {draftCount}
           </p>
-          <p className="text-muted-foreground mt-1 text-xs">
-            <Link
-              href="/drafts"
-              className="hover:text-foreground underline-offset-4 hover:underline"
-            >
-              Open drafts
-            </Link>
-          </p>
-        </div>
+        </Link>
 
-        <div className="px-5 py-4">
-          <p className="text-muted-foreground text-xs">Open deadlines</p>
-          <p className="mt-1.5 text-2xl font-semibold tracking-[-0.02em] tabular-nums">
+        <Link
+          href="/deadlines"
+          className="border-border hover:bg-secondary/40 border-r px-4 py-3.5 transition-colors"
+        >
+          <p className="text-muted-foreground text-xs">Open dates</p>
+          <p className="mt-1 text-xl font-semibold tracking-[-0.02em] tabular-nums sm:text-2xl">
             {deadlineCount}
           </p>
-          <p className="text-muted-foreground mt-1 text-xs">
-            <Link
-              href="/deadlines"
-              className="hover:text-foreground underline-offset-4 hover:underline"
-            >
-              View deadlines
-            </Link>
-          </p>
-        </div>
+        </Link>
 
-        <div className="px-5 py-4">
+        <Link
+          href="/settings/members"
+          className="hover:bg-secondary/40 px-4 py-3.5 transition-colors"
+        >
           <p className="text-muted-foreground text-xs">Members</p>
-          <p className="mt-1.5 text-2xl font-semibold tracking-[-0.02em] tabular-nums">
+          <p className="mt-1 text-xl font-semibold tracking-[-0.02em] tabular-nums sm:text-2xl">
             {members.length}
           </p>
-          <p className="text-muted-foreground mt-1 text-xs">
-            <Link
-              href="/settings/members"
-              className="hover:text-foreground underline-offset-4 hover:underline"
-            >
-              Manage team
-            </Link>
-          </p>
-        </div>
+        </Link>
       </section>
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1.55fr)_minmax(18rem,0.8fr)]">
@@ -137,10 +116,10 @@ export default async function DashboardPage() {
                 <div>
                   <p className="text-sm font-medium">No matters yet</p>
                   <p className="text-muted-foreground mt-1 text-sm">
-                    Create a matter to upload briefs and start working.
+                    Create your first matter to upload briefs, analyse facts, and draft filings.
                   </p>
                 </div>
-                <Button variant="outline" size="sm" asChild>
+                <Button size="sm" asChild>
                   <Link href="/matters/new">New matter</Link>
                 </Button>
               </div>
@@ -151,15 +130,16 @@ export default async function DashboardPage() {
                 <li key={matter.id}>
                   <Link
                     href={`/matters/${matter.id}`}
-                    className="hover:bg-secondary/40 flex items-center justify-between gap-4 px-5 py-3.5 transition-colors"
+                    className="hover:bg-secondary/40 flex items-center justify-between gap-3 px-4 py-3.5 transition-colors sm:px-5"
                   >
                     <div className="min-w-0">
                       <p className="truncate text-sm font-medium">{matter.title}</p>
                       <p className="text-muted-foreground mt-0.5 truncate text-xs">
-                        {matter.client_name || "No client"} · {matter.state_code}
+                        {matter.client_name ? `${matter.client_name} · ` : ""}
+                        {matter.matter_type} · {matter.state_code}
                       </p>
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex shrink-0 items-center gap-2">
                       <Badge variant="outline">{matter.status}</Badge>
                       <ChevronRight
                         aria-hidden="true"
@@ -173,7 +153,7 @@ export default async function DashboardPage() {
           )}
         </section>
 
-        <aside>
+        <aside className="hidden xl:block">
           <section className="border-border bg-card overflow-hidden rounded-md border">
             <div className="border-border border-b px-5 py-3.5">
               <h2 className="text-sm font-semibold tracking-[-0.01em]">Jurisdiction</h2>
@@ -194,10 +174,6 @@ export default async function DashboardPage() {
                 <div className="flex items-start justify-between gap-4">
                   <dt className="text-muted-foreground">Statute titles</dt>
                   <dd className="font-medium tabular-nums">{pack.legislation.length}</dd>
-                </div>
-                <div className="flex items-start justify-between gap-4">
-                  <dt className="text-muted-foreground">Authority records</dt>
-                  <dd className="font-medium tabular-nums">0</dd>
                 </div>
               </dl>
             </div>
